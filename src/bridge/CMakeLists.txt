@@ -24,6 +24,7 @@ add_executable(TolkBridge
   ../ScreenReaderDriverZT.cpp
   ../ScreenReaderDriverPCTalker.cpp
   ../ScreenReaderDriverSenseReader.cpp
+  ../ScreenReaderDriverDSR.cpp
   ../fsapi.c
   ../wineyes.c
   ../zt.c

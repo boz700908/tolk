@@ -448,6 +448,7 @@ exit /b 0
 :COPY_LICENSES
 if exist "LICENSE.txt"     copy /Y "LICENSE.txt"     "dist\LICENSE.txt" >nul
 if exist "LICENSE-NVDA.txt" copy /Y "LICENSE-NVDA.txt" "dist\LICENSE-NVDA.txt" >nul
+if exist "LICENSE-DSR.txt" copy /Y "LICENSE-DSR.txt" "dist\LICENSE-DSR.txt" >nul
 exit /b 0
 
 :WRITE_DEBUG_FEATURES

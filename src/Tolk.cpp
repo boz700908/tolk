@@ -12,6 +12,7 @@
 #include "TolkDebug.h"
 #include "ScreenReaderDriverBOY.h"
 #include "ScreenReaderDriverBridged.h"
+#include "ScreenReaderDriverDSR.h"
 #include "ScreenReaderDriverJAWS.h"
 #include "ScreenReaderDriverNVDA.h"
 #include "ScreenReaderDriverSA.h"
@@ -215,6 +216,15 @@ TOLK_DLL_DECLSPEC void TOLK_CALL Tolk_Load() {
 #else
     TOLK_LOG_INFO("Sense Reader: using the 64-bit bridge helper");
     g_screenReaderDrivers.push_back(std::make_unique<ScreenReaderDriverBridged>(L"Sense Reader", true, false, TolkBridgeBackendSenseReader));
+#endif
+    // DSR (Demirolcen Screen Reader). Its client module ships for x86 and x64
+    // (same file name), so ARM64EC loads the x64 module in-process and ARM64
+    // drives it through the embedded 64-bit helper.
+#if TOLK_CAN_LOAD_X86 || TOLK_CAN_LOAD_X64
+    g_screenReaderDrivers.push_back(std::make_unique<ScreenReaderDriverDSR>());
+#else
+    TOLK_LOG_INFO("DSR: using the 64-bit bridge helper");
+    g_screenReaderDrivers.push_back(std::make_unique<ScreenReaderDriverBridged>(L"DSR", true, true, TolkBridgeBackendDSR));
 #endif
     // Generic Windows backend: UIA notifications. It activates while a UIA
     // client is listening, a UIA consumer is actually running (Narrator) and

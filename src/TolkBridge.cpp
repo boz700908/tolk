@@ -355,6 +355,7 @@ TolkBridgeArch TolkBridgeArchForBackend(TolkBridgeBackend backend) {
     case TolkBridgeBackendBOY:
     case TolkBridgeBackendZT:
     case TolkBridgeBackendSenseReader:
+    case TolkBridgeBackendDSR:
     default:
       return TolkBridgeArchX64;
   }
