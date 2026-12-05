@@ -15,6 +15,7 @@
 
 #include "../ScreenReaderDriver.h"
 #include "../ScreenReaderDriverBOY.h"
+#include "../ScreenReaderDriverDSR.h"
 #include "../ScreenReaderDriverJAWS.h"
 #include "../ScreenReaderDriverNVDA.h"
 #include "../ScreenReaderDriverSA.h"
@@ -49,6 +50,7 @@ const unsigned long kBackendZDCloud = 8;
 const unsigned long kBackendZT = 9;
 const unsigned long kBackendPCTalker = 10;
 const unsigned long kBackendSenseReader = 11;
+const unsigned long kBackendDSR = 12;
 
 const unsigned long kMaximumTextLength = 1u << 20;
 
@@ -108,6 +110,7 @@ std::unique_ptr<ScreenReaderDriver> CreateDriver(unsigned long backend) {
     case kBackendZT:     return std::unique_ptr<ScreenReaderDriver>(new ScreenReaderDriverZT());
     case kBackendPCTalker:     return std::unique_ptr<ScreenReaderDriver>(new ScreenReaderDriverPCTalker());
     case kBackendSenseReader:  return std::unique_ptr<ScreenReaderDriver>(new ScreenReaderDriverSenseReader());
+    case kBackendDSR:          return std::unique_ptr<ScreenReaderDriver>(new ScreenReaderDriverDSR());
     default: return std::unique_ptr<ScreenReaderDriver>();
   }
 }

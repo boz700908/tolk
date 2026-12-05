@@ -19,6 +19,8 @@ Tolk is distributed under the GNU Lesser General Public License version 3 (LGPLv
 
 Client libraries and headers are distributed under their own license.
 
+* DSR: the client module `dsrControllerClient.dll` is distributed under the MIT license, see `LICENSE-DSR.txt`.
+
 ## Design
 
 The key components of Tolk are the screen reader drivers. They wrap a specific screen reader API into an abstract interface which is then used by Tolk's auto-detection mechanism. The fallback speech engines, Windows OneCore and SAPI, albeit not screen readers, also have their own drivers. To keep things simple and secure, these screen reader drivers are not exposed to client code.
@@ -86,7 +88,7 @@ A module that the process cannot load itself is loaded by a helper process of th
 
 * x86 builds load every backend directly and embed no helper.
 * Every architecture uses a native NVDA client (NVDA 2026.3 or later ships a native ARM64EC client next to the ARM64 one), so NVDA never needs a helper.
-* The backends that have no ARM64 build use x64 on ARM64 and ARM64EC: an x64 module where one exists (System Access, ZDSR, BoyPCReader) or the x64 COM view for the COM-only drivers (JAWS, Window-Eyes, ZoomText, Sense Reader). An ARM64EC process uses them in-process; on ARM64 they run in the embedded 64-bit helper.
+* The backends that have no ARM64 build use x64 on ARM64 and ARM64EC: an x64 module where one exists (System Access, ZDSR, BoyPCReader, DSR) or the x64 COM view for the COM-only drivers (JAWS, Window-Eyes, ZoomText, Sense Reader). An ARM64EC process uses them in-process; on ARM64 they run in the embedded 64-bit helper.
 * The backends without an x64 module at all (SuperNova, ZDCloud and PC-Talker, which are 32-bit only) fall back to their x86 module and run in the embedded 32-bit helper.
 * UIA and OneCore are Windows components, so every architecture uses its native version and no helper.
 * Windows 11 on ARM runs the helpers through its x86 and x64 emulation.
@@ -147,6 +149,7 @@ The following table lists the supported screen readers in the order in which the
 | ZDCloud (之多云) | Yes    | No      | Yes    | native | x86 | x86 | x86 |
 | PC-Talker     | Yes    | Yes     | Yes    | native | x86 | x86 | x86 |
 | Sense Reader  | Yes    | No      | No     | native | native | x64 | x64 |
+| DSR           | Yes    | Yes     | No     | native | native | x64 | x64 |
 | UIA           | Yes    | No      | No     | native | native | native | native |
 | OneCore       | Yes    | No      | Yes    | native | native | native | native |
 | SAPI          | Yes    | No      | Yes    | native | native | partial* | partial* |
@@ -157,6 +160,7 @@ The following table lists the supported screen readers in the order in which the
 * On ARM64, Windows 11 x86 and x64 emulation is required for the backends that have no ARM64 module.
 * PC-Talker (Japanese) and Sense Reader (Korean) are regional screen readers. PC-Talker speaks and drives braille displays through `PCTKUSR.dll`, which is 32-bit only: an x86 build loads it in-process and every other architecture drives it through the embedded 32-bit helper. Sense Reader speaks through the COM server of `xvsrd.exe` and ships no ARM64 build, so ARM64 drives it through the embedded 64-bit helper exactly like the other local readers.
 * Sense Reader does not expose a speech-state query, so `Tolk_IsSpeaking` returns `false` while it is active.
+* DSR (Demirolcen Screen Reader, https://dsr.demirolcen.net/) speaks and drives braille displays through `dsrControllerClient.dll` from the DSR SDK (https://dsr.demirolcen.net/sdk/client-api). The x86 and x64 modules have the same file name; there is no ARM64 module, so ARM64EC loads the x64 module in-process and ARM64 drives it through the embedded 64-bit helper. The API has no speech-state query, so `Tolk_IsSpeaking` returns `false` while it is active.
 * UIA speaks through UI Automation notification events, which a listening UIA client announces. It is offered while a UIA client is listening and a reader that turns those notifications into speech is running (Narrator or NVDA), and while the calling application owns a visible top-level window to host the notification provider on; a process without such a window (for example a console tool) simply falls through to the fallback speech engines instead of going silent. The Windows screen-reader flag is deliberately not used: NVDA and other readers that consume notifications do not set it, so requiring it would keep the driver off exactly when it is needed. `UiaClientsAreListening` is not enough on its own either - it is almost always true on a normal desktop and can stay true after the reader that raised it has exited - hence the process check. Set `TOLK_UIA_ALWAYS=1` to skip that check when another notification consumer is under test. Narrator and NVDA both announce these notifications regardless of the processing kind: an interrupting message is raised as `ImportantMostRecent` and replaces queued speech, while a queued one uses plain `All` because Narrator treats `ImportantAll` as append-only. NVDA only announces notifications from the focused application, so its own controller driver remains the better choice whenever it is available. The driver is tried after every named screen reader and before the fallback speech engines, and it is re-evaluated on every call instead of being latched onto, so a named screen reader that starts later takes over immediately. Because it is provided by Windows, every architecture uses its native component.
 * OneCore speaks through the Windows speech engine behind Narrator (`Windows.Media.SpeechSynthesis`). Like SAPI it is an ordinary speech engine, not a screen reader that can be detected on its own: it does not depend on the Windows screen-reader flag, it is enabled and disabled together with SAPI through `Tolk_TrySAPI`, moved with `Tolk_PreferSAPI`, and always tried before SAPI. Because it is provided by Windows, every architecture uses its native component.
 * The UIA and OneCore drivers require Windows 10 (1709 for UIA notifications). On older systems they report themselves unavailable and Tolk falls back as usual.
@@ -240,7 +244,7 @@ dist/
 ├── java/Tolk.jar              # Legacy Java wrapper location (backward compatibility)
 ├── docs/README.html           # This manual
 ├── DEBUG_FEATURES.txt         # Debug build notes
-└── LICENSE files              # LICENSE.txt and LICENSE-NVDA.txt
+└── LICENSE files              # LICENSE.txt, LICENSE-NVDA.txt and LICENSE-DSR.txt
 ```
 
 Every architecture folder also carries the import library `Tolk.lib`, its export file `Tolk.exp`, and the prebuilt GameMaker shim `TolkGml.dll` next to `Tolk.dll`; only Debug builds add `Tolk.pdb`. The public header and one `Tolk.lib` per architecture are also collected under `wrappers/c++`, and `dist/wrappers` repeats the GameMaker shim per architecture under `game-engines/gamemaker/bin/<arch>` so that binding works without a compiler. Wrapper documentation ships as HTML only, exactly like this README, and the GameMaker shim ships only as the compiled `TolkGml.dll`; their Markdown and C sources stay in the repository.

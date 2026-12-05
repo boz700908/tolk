@@ -3,6 +3,7 @@ set(TOLK_SOURCES
   TolkBridge.cpp
   TolkLibrary.cpp
   ScreenReaderDriverBOY.cpp
+  ScreenReaderDriverDSR.cpp
   ScreenReaderDriverJAWS.cpp
   ScreenReaderDriverNVDA.cpp
   ScreenReaderDriverSA.cpp
@@ -29,6 +30,7 @@ set(TOLK_HEADERS
   ScreenReaderDriver.h
   ScreenReaderDriverBridged.h
   ScreenReaderDriverBOY.h
+  ScreenReaderDriverDSR.h
   ScreenReaderDriverJAWS.h
   ScreenReaderDriverNVDA.h
   ScreenReaderDriverSA.h
@@ -196,7 +198,8 @@ if(NOT TOLK_ARCH STREQUAL "x86")
       nvdaControllerClient32.dll   # nvdaControllerClient64.dll
       SAAPI32.dll                  # SAAPI64.dll
       ZDSRAPI.dll                  # ZDSRAPI_x64.dll
-      byctrl.dll)                  # byctrl-x64.dll
+      byctrl.dll                   # byctrl-x64.dll
+      dsrControllerClient.dll)     # x64 module of the same name
     list(REMOVE_ITEM TOLK_EXTRA_LIB_FILES
       "${CMAKE_SOURCE_DIR}/libs/x86/${TOLK_SHADOWED_X86_MODULE}")
   endforeach()
